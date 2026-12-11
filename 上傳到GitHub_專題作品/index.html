@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BallerCave｜NBA 主隊專屬觀賽包廂</title>
+  <link rel="stylesheet" href="styles.css?v=2.2" />
+  <script defer src="data.js?v=2.2"></script>
+  <script defer src="logic.js?v=2.2"></script>
+  <script defer src="app.js?v=2.2"></script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- ======================== 大廳入口視圖 (REQ-01) ======================== -->
+    <main id="lobby-view" class="lobby-view">
+      <!-- 頂部品牌導覽列 -->
+      <nav class="lobby-navbar" aria-label="品牌導覽">
+        <div class="brand-lockup">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="20" height="20" fill="none">
+              <circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="2.2"/>
+              <path d="M3 16h26M16 3v26M7 7c5 4 5 14 0 18M25 7c-5 4-5 14 0 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <div class="brand-text">
+            <span class="brand-name">BallerCave</span>
+            <span class="brand-sub">NBA Home Team Lounge</span>
+          </div>
+        </div>
+
+        <div class="navbar-actions">
+          <label class="inline-nick-wrap" for="nickname-input" title="設定你在包廂內的顯示暱稱">
+            <span class="inline-nick-label">暱稱</span>
+            <input
+              id="nickname-input"
+              type="text"
+              maxlength="16"
+              placeholder="匿名球迷"
+            />
+          </label>
+          <span id="connection-mode-chip" class="mode-chip">
+            <span class="chip-dot" aria-hidden="true"></span>
+            單機模式
+          </span>
+        </div>
+      </nav>
+
+      <!-- 主推焦點賽事 Spotlight Banner（轉播級主視覺） -->
+      <section id="spotlight-banner" class="spotlight-banner" aria-label="焦點賽事推薦"></section>
+
+      <!-- 今日其餘焦點對決 -->
+      <section class="lobby-section" aria-labelledby="featured-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="featured-heading">今日焦點對戰</h2>
+            <p class="section-hint">選擇支持主隊進入專屬包廂，雙邊文字討論完全隔離</p>
+          </div>
+          <div class="cooldown-bar">
+            <span class="cooldown-label">慢聊節奏</span>
+            <div class="cooldown-pills" id="lobby-cooldown-pills" role="group" aria-label="慢聊冷卻設定">
+              <button type="button" class="pill-btn active" data-cooldown="5">5 秒</button>
+              <button type="button" class="pill-btn" data-cooldown="0">無冷卻</button>
+              <button type="button" class="pill-btn" data-cooldown="8">8 秒</button>
+            </div>
+          </div>
+        </div>
+        <div id="featured-matchups" class="featured-grid"></div>
+      </section>
+
+      <!-- NBA 30 隊完整入口 -->
+      <section class="lobby-section" aria-labelledby="teams-heading">
+        <div class="section-header teams-toolbar">
+          <div>
+            <h2 id="teams-heading">NBA 30 隊專屬包廂</h2>
+            <p class="section-hint">瀏覽東、西區全聯盟球隊，點擊任一球隊即可進房</p>
+          </div>
+          <div class="teams-controls">
+            <div class="conf-tabs" id="conf-tabs" role="tablist">
+              <button type="button" class="tab-btn active" data-conf="ALL">全部 30</button>
+              <button type="button" class="tab-btn" data-conf="West">西區 15</button>
+              <button type="button" class="tab-btn" data-conf="East">東區 15</button>
+            </div>
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 20 20" width="14" height="14" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <input
+                id="team-search"
+                type="search"
+                placeholder="搜尋隊名或代碼（如 LAL、勇士）"
+                aria-label="搜尋 NBA 球隊"
+              />
+            </div>
+          </div>
+        </div>
+        <div id="teams-grid" class="teams-grid"></div>
+      </section>
+    </main>
+
+    <!-- ======================== 專業轉播級雙欄包廂視圖 ======================== -->
+    <section id="room-view" class="room-view hidden" aria-live="polite">
+      <!-- 頂部簡潔控制列 -->
+      <header class="room-topbar">
+        <div class="topbar-left">
+          <button type="button" id="back-lobby-btn" class="ghost-btn" title="回到大廳重新選擇球隊">
+            ← 換隊
+          </button>
+          <div class="room-team-identity">
+            <span id="room-team-badge" class="team-badge">LAL</span>
+            <div>
+              <div class="room-title-row">
+                <h2 id="room-team-title">洛杉磯湖人</h2>
+                <span class="lounge-tag">主隊包廂</span>
+              </div>
+              <p id="room-team-slogan" class="room-slogan">紫金榮耀・Lakeshow</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <span id="room-online-pill" class="status-pill">
+            <span class="online-dot" aria-hidden="true"></span>
+            同隊在線 38
+          </span>
+          <span id="cooldown-badge" class="cooldown-tag">5s 慢聊</span>
+          <button
+            type="button"
+            id="settings-toggle-btn"
+            class="icon-btn"
+            aria-expanded="false"
+            title="包廂偏好與測試工具"
+          >
+            ⚙ 設定
+          </button>
+        </div>
+      </header>
+
+      <!-- 可收合設定與驗證面板（平時收起，維持專業觀賽畫面純淨） -->
+      <aside id="room-settings-drawer" class="room-settings-drawer hidden" aria-label="包廂設定與防線測試">
+        <div class="drawer-row">
+          <div class="drawer-group">
+            <span class="drawer-label">環境互動</span>
+            <button
+              type="button"
+              id="toggle-sim-btn"
+              class="control-btn active"
+              aria-pressed="true"
+            >
+              模擬隊友：開
+            </button>
+            <button type="button" id="sim-play-btn" class="control-btn">
+              模擬關鍵進球
+            </button>
+          </div>
+          <div class="drawer-group">
+            <span class="drawer-label">安全防線快速測試</span>
+            <button type="button" class="mini-test-btn" data-sample="這球防守輪轉也太慢了吧，教練該喊暫停調整一下！">對事吐槽</button>
+            <button type="button" class="mini-test-btn" data-sample="裁判這球吹得太靠北了吧，根本沒犯規啊">髒字遮蔽</button>
+            <button type="button" class="mini-test-btn" data-sample="樓上很吵，你懂不懂球啊">輕度挑釁</button>
+            <button type="button" class="mini-test-btn" data-sample="你這個白痴假球迷滾出去">攻擊攔截</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 雙欄主舞台：左欄賽況數據中心 ＋ 右欄主隊慢聊室 -->
+      <div class="room-workspace">
+        <!-- 左欄：Match Center（轉播比分板 ＋ 球員即時 Box Score ＋ 關鍵動態） -->
+        <aside class="match-center" aria-label="賽事即時中心">
+          <!-- 電視轉播風比分板 -->
+          <div class="broadcast-scoreboard">
+            <div class="sb-top-meta">
+              <span class="live-dot">LIVE</span>
+              <span id="sb-quarter" class="sb-quarter">Q4 02:18</span>
+            </div>
+            <div class="sb-teams-row">
+              <div class="sb-team">
+                <span id="sb-home-badge" class="mini-badge">LAL</span>
+                <span id="sb-home-name" class="sb-team-name">湖人</span>
+                <strong id="sb-home-score" class="sb-score">108</strong>
+              </div>
+              <span class="sb-divider">:</span>
+              <div class="sb-team is-away">
+                <strong id="sb-away-score" class="sb-score">106</strong>
+                <span id="sb-away-name" class="sb-team-name">勇士</span>
+                <span id="sb-away-badge" class="mini-badge">GSW</span>
+              </div>
+            </div>
+            <div id="room-match-label" class="sb-match-sub">焦點對決・主隊文字隔離保護中</div>
+          </div>
+
+          <!-- 主隊焦點球員即時 Box Score 表格 -->
+          <div id="player-stats-panel" class="boxscore-card">
+            <div class="boxscore-header">
+              <div>
+                <h3>焦點球員數據</h3>
+                <span class="stats-sim-note">模擬即時統計</span>
+              </div>
+              <button type="button" id="toggle-stats-btn" class="text-link-btn" aria-expanded="true">
+                收合
+              </button>
+            </div>
+            <div id="player-stats-table-wrap" class="boxscore-table-wrap">
+              <table class="boxscore-table">
+                <thead>
+                  <tr>
+                    <th>球員</th>
+                    <th>PTS</th>
+                    <th>REB</th>
+                    <th>AST</th>
+                    <th>FG</th>
+                  </tr>
+                </thead>
+                <tbody id="player-stats-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 即時關鍵 Play-by-Play 動態 -->
+          <div class="pbp-card">
+            <div class="pbp-header">
+              <h3>場上關鍵動態</h3>
+              <button type="button" id="quick-play-btn" class="text-link-btn" title="模擬下一波關鍵攻防">
+                + 更新賽況
+              </button>
+            </div>
+            <ul id="pbp-feed" class="pbp-feed"></ul>
+          </div>
+        </aside>
+
+        <!-- 右欄：同隊專屬慢聊交流牆 (REQ-04, REQ-05, REQ-06) -->
+        <section id="chat-stage" class="chat-stage" aria-label="主隊慢聊交流牆">
+          <div class="chat-header-bar">
+            <div class="chat-title-group">
+              <h3>同溫層慢聊牆</h3>
+              <span class="safety-tag">只防對人不防對事</span>
+            </div>
+            <span class="chat-header-note">禁止跨陣營洗版・保護觀點閱讀</span>
+          </div>
+
+          <div id="chat-messages" class="chat-messages" role="log" aria-live="polite"></div>
+
+          <!-- 個人攔截 / 禁言警示橫幅 (第二級攔截時僅對本人提示) -->
+          <div id="personal-alert" class="personal-alert hidden" role="alert"></div>
+
+          <!-- 冷卻／禁言細進度條 -->
+          <div class="gate-progress-track" aria-hidden="true">
+            <div id="gate-progress-fill" class="gate-progress-fill"></div>
+          </div>
+
+          <form id="chat-form" class="chat-input-bar" onsubmit="return false;" novalidate>
+            <div class="input-wrapper">
+              <div class="input-field-row">
+                <input
+                  id="chat-input"
+                  type="text"
+                  maxlength="160"
+                  placeholder="輸入你對這波攻防或調度的看法..."
+                  autocomplete="off"
+                />
+                <span id="char-count" class="char-count">0/160</span>
+              </div>
+              <div id="gate-hint" class="gate-hint">
+                可自由評論戰術、球員表現與裁判尺度，請尊重同隊戰友。
+              </div>
+            </div>
+            <button type="button" id="send-btn" class="send-btn">送出</button>
+          </form>
+        </section>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
